@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Quote Calculator | OllyIsAFish.com</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #05001F;
+      --bg-panel: #0c062e;
+      --bg-card: #130b42;
+      --border: #1e293b;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      color: var(--accent-hover);
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    h2 {
+      font-size: 1rem;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+      margin: 1.5rem 0 1rem;
+    }
+
+    h2:first-of-type {
+      margin-top: 0;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 0.35rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 0.65rem;
+      border-radius: 4px;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .option-card {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      border-radius: 6px;
+      margin-bottom: 0.6rem;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .option-card:hover {
+      border-color: var(--accent);
+    }
+
+    .option-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+
+    .option-left input {
+      margin-top: 0.25rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .option-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: block;
+    }
+
+    .option-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .option-price {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+      white-space: nowrap;
+      margin-left: 0.5rem;
+    }
+
+    /* Quote Receipt Sidebar */
+    .receipt {
+      position: sticky;
+      top: 1.5rem;
+      height: fit-content;
+    }
+
+    .line-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+      color: var(--text-muted);
+    }
+
+    .line-item.active {
+      color: var(--text-main);
+    }
+
+    .totals {
+      border-top: 1px dashed var(--border);
+      margin-top: 1rem;
+      padding-top: 1rem;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 0.5rem;
+    }
+
+    .total-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .total-amount {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .monthly-amount {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent-hover);
+    }
+
+    .note-box {
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 3px solid var(--accent);
+      padding: 0.65rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin: 1rem 0;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.85rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button[type="submit"]:hover {
+      background: var(--accent-hover);
+    }
+
+    #status-msg {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      text-align: center;
+      color: var(--success);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Left Column: Configuration Form -->
+  <form id="quote-form" class="panel">
+    <h1>// SYSTEM_QUOTE_BUILDER</h1>
+    <p class="subtitle">Select your architecture & systems below to generate an instant estimate.</p>
+
+    <h2>1. Client Contact</h2>
+    <div class="form-group">
+      <label for="client-name">Full Name / Business Name *</label>
+      <input type="text" id="client-name" name="name" required placeholder="Jane Doe">
+    </div>
+    <div class="form-group">
+      <label for="client-email">Email Address *</label>
+      <input type="email" id="client-email" name="email" required placeholder="jane@example.com">
+    </div>
+    <div class="form-group">
+      <label for="client-phone">Phone Number *</label>
+      <input type="tel" id="client-phone" name="phone" required placeholder="(555) 123-4567">
+    </div>
+
+    <h2>2. Core Architecture (Choose One)</h2>
+    <label class="option-card">
+      <div class="option-left">
+        <input type="radio" name="architecture" value="Local / Static Landing Page" data-setup="0" data-monthly="0" checked>
+        <div>
+          <span class="option-title">Single Landing Page / Local-First</span>
+          <span class="option-desc">Static hosting or browser-local storage (IndexedDB). Zero server overhead.</span>
+        </div>
+      </div>
+      <span class="option-price">Included</span>
+    </label>
+
+    <label class="option-card">
+      <div class="option-left">
+        <input type="radio" name="architecture" value="Cloud Database & Sync" data-setup="5" data-monthly="15">
+        <div>
+          <span class="option-title">Cloud Database & Storage</span>
+          <span class="option-desc">Live multi-device sync, cloud backups, and managed server hosting.</span>
+        </div>
+      </div>
+      <span class="option-price">+$5 | $15/mo</span>
+    </label>
+
+    <h2>3. Modular Systems (+$5 Each)</h2>
+    <label class="option-card">
+      <div class="option-left">
+        <input type="checkbox" class="addon" value="Multi-Page Navigation" data-setup="5" data-monthly="0">
+        <div>
+          <span class="option-title">Multi-Page Site Architecture</span>
+          <span class="option-desc">Expand beyond a single landing page with dedicated sub-pages.</span>
+        </div>
+      </div>
+      <span class="option-price">+$5</span>
+    </label>
+
+    <label class="option-card">
+      <div class="option-left">
+        <input type="checkbox" class="addon" value="Account Authentication" data-setup="5" data-monthly="0">
+        <div>
+          <span class="option-title">Account Authentication</span>
+          <span class="option-desc">User login, password reset, and role-based access control.</span>
+        </div>
+      </div>
+      <span class="option-price">+$5</span>
+    </label>
+
+    <label class="option-card">
+      <div class="option-left">
+        <input type="checkbox" class="addon" value="Payment / Checkout Integration" data-setup="5" data-monthly="0">
+        <div>
+          <span class="option-title">E-Commerce / Checkout System</span>
+          <span class="option-desc">PayPal or Stripe checkout flow with automated order receipts.</span>
+        </div>
+      </div>
+      <span class="option-price">+$5</span>
+    </label>
+
+    <label class="option-card">
+      <div class="option-left">
+        <input type="checkbox" class="addon" value="Admin / CMS Dashboard" data-setup="5" data-monthly="0">
+        <div>
+          <span class="option-title">Custom Admin / Data Dashboard</span>
+          <span class="option-desc">Manage inventory, notices, or records without touching code.</span>
+        </div>
+      </div>
+      <span class="option-price">+$5</span>
+    </label>
+
+    <label class="option-card">
+      <div class="option-left">
+        <input type="checkbox" class="addon" value="Offline PWA / Desktop Wrapper" data-setup="5" data-monthly="0">
+        <div>
+          <span class="option-title">Offline PWA / Installable App</span>
+          <span class="option-desc">Service worker caching so your app works without internet.</span>
+        </div>
+      </div>
+      <span class="option-price">+$5</span>
+    </label>
+
+    <h2>4. Support Tier</h2>
+    <label class="option-card">
+      <div class="option-left">
+        <input type="radio" name="support" value="Standard Support" data-setup="0" data-monthly="0" checked>
+        <div>
+          <span class="option-title">Standard Olly Support</span>
+          <span class="option-desc">Bug fixes, launch assistance, and email support included with every build.</span>
+        </div>
+      </div>
+      <span class="option-price">Included</span>
+    </label>
+
+    <label class="option-card">
+      <div class="option-left">
+        <input type="radio" name="support" value="Priority SLA & Content Updates" data-setup="0" data-monthly="10">
+        <div>
+          <span class="option-title">Priority Support & Ongoing Edits</span>
+          <span class="option-desc">Same-day turnaround plus monthly text, image, and feature tweaks.</span>
+        </div>
+      </div>
+      <span class="option-price">+$10/mo</span>
+    </label>
+
+    <div class="form-group" style="margin-top: 1.5rem;">
+      <label for="project-notes">Project Summary / Extra Details</label>
+      <textarea id="project-notes" name="notes" rows="3" placeholder="Tell me a bit about what you're building..."></textarea>
+    </div>
+  </form>
+
+  <!-- Right Column: Live Receipt -->
+  <div class="panel receipt">
+    <h2>// LIVE_ESTIMATE</h2>
+    <div id="breakdown-list">
+      <div class="line-item active">
+        <span>Base Build Fee</span>
+        <span>$50.00</span>
+      </div>
+    </div>
+
+    <div class="totals">
+      <div class="total-row">
+        <span class="total-label">Estimated Setup:</span>
+        <span class="total-amount" id="setup-total">$50.00</span>
+      </div>
+      <div class="total-row">
+        <span class="total-label">Monthly Maintenance:</span>
+        <span class="monthly-amount" id="monthly-total">$0.00/mo</span>
+      </div>
+    </div>
+
+    <div class="note-box">
+      All builds include standard support. Cloud hosting or priority ongoing updates carry a recurring monthly fee.
+    </div>
+
+    <button type="submit" form="quote-form" id="submit-btn">Submit Quote Request</button>
+    <div id="status-msg"></div>
+  </div>
+</div>
+
+<script>
+  const BASE_PRICE = 50;
+  const form = document.getElementById('quote-form');
+  const breakdownList = document.getElementById('breakdown-list');
+  const setupTotalEl = document.getElementById('setup-total');
+  const monthlyTotalEl = document.getElementById('monthly-total');
+  const statusMsg = document.getElementById('status-msg');
+
+  // Optional: Paste your Google Apps Script Web App URL here to log quotes directly to Google Sheets
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxNcRzp82d1Jf04pNRdKbXhkCaXi8rnbJ1nzbdaN02XelFsoX5IfXsFFpwFHC1IHGX0/exec";
+
+  function calculateQuote() {
+    let setupTotal = BASE_PRICE;
+    let monthlyTotal = 0;
+    let html = `
+      <div class="line-item active">
+        <span>Base Build Fee</span>
+        <span>$${BASE_PRICE.toFixed(2)}</span>
+      </div>
+    `;
+
+    // 1. Architecture
+    const arch = document.querySelector('input[name="architecture"]:checked');
+    const archSetup = parseFloat(arch.dataset.setup);
+    const archMonthly = parseFloat(arch.dataset.monthly);
+    setupTotal += archSetup;
+    monthlyTotal += archMonthly;
+    html += `
+      <div class="line-item active">
+        <span>${arch.value}</span>
+        <span>${archSetup > 0 ? '+$' + archSetup : 'Included'}</span>
+      </div>
+    `;
+
+    // 2. Add-on Systems
+    const addons = document.querySelectorAll('.addon:checked');
+    addons.forEach(item => {
+      const cost = parseFloat(item.dataset.setup);
+      setupTotal += cost;
+      html += `
+        <div class="line-item active">
+          <span>+ ${item.value}</span>
+          <span>+$${cost.toFixed(2)}</span>
+        </div>
+      `;
+    });
+
+    // 3. Support Tier
+    const support = document.querySelector('input[name="support"]:checked');
+    const supMonthly = parseFloat(support.dataset.monthly);
+    monthlyTotal += supMonthly;
+    html += `
+      <div class="line-item active">
+        <span>${support.value}</span>
+        <span>${supMonthly > 0 ? '+$' + supMonthly + '/mo' : 'Included'}</span>
+      </div>
+    `;
+
+    breakdownList.innerHTML = html;
+    setupTotalEl.textContent = `$${setupTotal.toFixed(2)}`;
+    monthlyTotalEl.textContent = `$${monthlyTotal.toFixed(2)}/mo`;
+
+    return { setupTotal, monthlyTotal };
+  }
+
+  form.addEventListener('change', calculateQuote);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    const totals = calculateQuote();
+
+    const payload = {
+      timestamp: new Date().toISOString(),
+      name: document.getElementById('client-name').value.trim(),
+      email: document.getElementById('client-email').value.trim(),
+      phone: document.getElementById('client-phone').value.trim(),
+      architecture: document.querySelector('input[name="architecture"]:checked').value,
+      addons: Array.from(document.querySelectorAll('.addon:checked')).map(el => el.value).join(', ') || 'None',
+      support: document.querySelector('input[name="support"]:checked').value,
+      notes: document.getElementById('project-notes').value.trim(),
+      estimatedSetup: `$${totals.setupTotal.toFixed(2)}`,
+      estimatedMonthly: `$${totals.monthlyTotal.toFixed(2)}/mo`
+    };
+
+    btn.disabled = true;
+    btn.textContent = 'Transmitting...';
+
+    if (APPS_SCRIPT_URL) {
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        statusMsg.style.display = 'block';
+        statusMsg.textContent = 'Quote logged! Olly will reach out shortly.';
+        form.reset();
+        calculateQuote();
+      } catch (err) {
+        statusMsg.style.display = 'block';
+        statusMsg.style.color = '#ef4444';
+        statusMsg.textContent = 'Transmission error. Please email directly.';
+      }
+    } else {
+      // Fallback: Opens client's default email client with pre-filled quote breakdown
+      const subject = encodeURIComponent(`Web Project Quote Request - ${payload.name} (${payload.estimatedSetup})`);
+      const body = encodeURIComponent(
+        `Name: ${payload.name}\nEmail: ${payload.email}\nPhone: ${payload.phone}\n\n` +
+        `Architecture: ${payload.architecture}\nAdd-ons: ${payload.addons}\nSupport: ${payload.support}\n\n` +
+        `Estimated Setup: ${payload.estimatedSetup}\nEstimated Monthly: ${payload.estimatedMonthly}\n\n` +
+        `Notes:\n${payload.notes}`
+      );
+      window.location.href = `mailto:contact@ollyisafish.com?subject=${subject}&body=${body}`;
+      statusMsg.style.display = 'block';
+      statusMsg.textContent = 'Opening your email client with the generated quote...';
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Submit Quote Request';
+  });
+
+  // Initialize on load
+  calculateQuote();
+</script>
+
+</body>
+</html>
