@@ -234,6 +234,32 @@
       background: var(--accent-hover);
     }
 
+    footer {
+      max-width: 900px;
+      margin: 2rem auto 0;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--accent-hover);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    footer a:hover {
+      color: var(--text-main);
+      text-decoration: underline;
+    }
+
     #status-msg {
       margin-top: 1rem;
       font-size: 0.85rem;
@@ -401,7 +427,17 @@
     <button type="submit" form="quote-form" id="submit-btn">Submit Quote Request</button>
     <div id="status-msg"></div>
   </div>
+
+  <!-- Right Column: Live Receipt -->
+  <div class="panel receipt">
+    <a href="https://ollyisafish.com">OllyIsAFish.com</a>
+  </div>
 </div>
+
+<footer>
+  <a href="https://ollyisafish.com">← Back to Home</a>
+  <span>© 2026 OllyIsAFish.com • <a href="https://ollyisafish.com/contact.html">Help & Contact</a></span>
+</footer>
 
 <script>
   const BASE_PRICE = 50;
